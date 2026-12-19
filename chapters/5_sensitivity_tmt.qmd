@@ -57,7 +57,8 @@ for (cov_set in names(tmt_capped_specs)) {
       p_family,
       domain_titles = c("CERAD (TMT with maximum times)", "Additional Cognitive Tests"),
       level = 4,
-      show_outcomes = p_tmt$outcome_var
+      show_outcomes = p_tmt$outcome_var,
+      model_label = paste0(model_specs[[id]]$label, " | TMT with maximum times")
     )
   }
 

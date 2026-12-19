@@ -289,7 +289,11 @@ adjust_p_bh <- function(p_tab) {
 
 ## `show_outcomes`: outcomes (by `var`) listed in the tables. The adjustment
 ## always runs over all p-values in `p_tab`.
-print_adjusted_p <- function(p_tab, domain_titles, level, show_outcomes = p_tab$outcome_var) {
+## `model_label`: model named in each table caption. In tabbed sections the
+## table changes with the selected model tab, so the caption has to say which
+## model it belongs to.
+print_adjusted_p <- function(p_tab, domain_titles, level, show_outcomes = p_tab$outcome_var,
+                             model_label = NULL) {
   if (nrow(p_tab) == 0) return(invisible(NULL))
 
   fmt_p <- function(p) {
@@ -334,7 +338,10 @@ print_adjusted_p <- function(p_tab, domain_titles, level, show_outcomes = p_tab$
           tab,
           format = "pipe",
           escape = FALSE,
-          caption = paste0("BH family: ", v, " (", k, " p-values)")
+          caption = paste0(
+            if (!is.null(model_label)) paste0("Model: ", model_label, "; "),
+            "BH family: ", v, " (", k, " p-values)"
+          )
         ),
         collapse = "\n"
       ),
@@ -398,7 +405,8 @@ render_spec <- function(
     print_adjusted_p(
       dplyr::filter(p_all, domain %in% family_titles),
       domain_titles = family_titles,
-      level = level
+      level = level,
+      model_label = spec$label
     )
   }
 
