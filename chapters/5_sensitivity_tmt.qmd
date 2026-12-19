@@ -1,0 +1,68 @@
+# Sensitivity analysis: TMT with maximum times
+
+TMT-A and TMT-B re-estimated with code 999 ("Test nicht möglich") and times above the maximum set to the maximum time (180 s for TMT-A, 300 s for TMT-B). Same models as in the sections above (log-transformed time, HC3 robust standard errors), for Models A, B and C with every covariate set, for beta-blocker users vs. non-users and for the beta-blocker properties. The capped TMT values replace the conventional TMT scoring, so in each model the BH correction runs over the same 13 cognitive outcomes as in the corresponding model above, with capped TMT-A and TMT-B in place of the conventional ones. Only TMT-A and TMT-B are shown here; the p-values of the other 11 outcomes are taken from the corresponding model above.
+
+```{r}
+tmt_capping_summary <- purrr::imap_dfr(
+  c("TMT-A" = "tmt_a", "TMT-B" = "tmt_b"),
+  function(test, label) {
+    main <- dat_prepped[[paste0(test, "_time")]]
+    capped <- dat_prepped[[paste0(test, "_time_capped")]]
+    max_time <- tmt_max_time[[test]]
+    tibble::tibble(
+      Test = label,
+      `Maximum time (s)` = max_time,
+      `Coded 999 (missing in main analysis)` = sum(is.na(main) & !is.na(capped)),
+      `Above maximum` = sum(main > max_time, na.rm = TRUE),
+      `Still missing` = sum(is.na(capped))
+    )
+  }
+)
+
+knitr::kable(
+  tmt_capping_summary,
+  caption = "Values set to the maximum time"
+)
+```
+
+```{r}
+#| results: asis
+## Tabs: covariate set, then Model A, B, C
+tmt_capped_specs <- list(
+  "Main analysis (with CCImod)" = c("bb_A_main", "bb_B_main", "bb_C_main"),
+  "Preregistered covariate set" = c("bb_A_prereg", "bb_B_prereg", "bb_C_prereg"),
+  "+ number of antihypertensive substances" = c("bb_A_sens", "bb_B_sens", "bb_C_sens"),
+  "BB properties: main" = c("prop_A_main", "prop_B_main", "prop_C_main"),
+  "BB properties: preregistered" = c("prop_A_prereg", "prop_B_prereg", "prop_C_prereg")
+)
+
+cat("::: {.panel-tabset}\n\n")
+
+for (cov_set in names(tmt_capped_specs)) {
+  cat("\n## ", cov_set, "\n\n", sep = "")
+  cat("::: {.panel-tabset}\n\n")
+
+  for (id in tmt_capped_specs[[cov_set]]) {
+    cat("\n### ", model_specs[[id]]$label, "\n\n", sep = "")
+
+    p_tmt <- render_spec(id, domain_list = sensitivity_domains, level = 4)
+
+    ## p-values of the same model above, with the capped TMT in place of the
+    ## conventional TMT
+    p_family <- p_by_spec[[id]] |>
+      dplyr::filter(!outcome_var %in% c("tmt_a_time", "tmt_b_time")) |>
+      dplyr::bind_rows(p_tmt)
+
+    print_adjusted_p(
+      p_family,
+      domain_titles = c("CERAD (TMT with maximum times)", "Additional Cognitive Tests"),
+      level = 4,
+      show_outcomes = p_tmt$outcome_var
+    )
+  }
+
+  cat(":::\n\n")
+}
+
+cat(":::\n\n")
+```

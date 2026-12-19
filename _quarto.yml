@@ -1,0 +1,7 @@
+project:
+  type: website
+  render:
+    - main.qmd
+
+execute:
+  freeze: auto

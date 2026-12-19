@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.xlsx
+/Technical_Documentation_files/
+*.html
+/analysis_files/
+
+/.quarto/
+/_site/
+**/*.quarto_ipynb

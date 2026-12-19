@@ -1,0 +1,250 @@
+---
+title: "Beta Blockers"
+subtitle: "Model report"
+format:
+  html:
+    toc: true
+    toc-depth: 3         
+    toc-location: left   
+    number-sections: true
+    fig-width: 10
+    fig-height: 8
+    fig-dpi: 120
+    theme: flatly
+output-file: index.html
+echo: false
+knitr:
+  opts_chunk:
+    dev: ragg_png
+---
+
+Preregistration [link](https://osf.io/946q5/overview)
+
+# Package overview
+
+Versions are recorded in the renv lock file. 
+
+```{r}
+#| warning: false
+#| message: false
+#| include: false
+
+library(tidyverse)
+library(psych)
+library(DHARMa)
+library(MASS)
+library(papaja)
+library(glmmTMB)
+library(sjPlot)
+
+source("functions.R")
+
+## This preps the data and makes it available in this report: 
+source(here::here("scripts", "1_data_prep.R"))
+str(dat_prepped)
+```
+
+```{r}
+#| include: false
+
+## Model specifications (predictor sets) and outcome definitions
+source(here::here("scripts", "2_model_specs.R"))
+
+## Results of all models below (conventional TMT scoring), reused in the TMT
+## analysis with maximum times
+p_by_spec <- list()
+```
+
+```{r}
+library(report)
+
+cite_packages()
+```
+
+# Interpretation of the Effects
+
+All effects are interpreted holding the other predictors constant. For beta-blocker use, we compare users with non-users. Among beta-blocker users, effects are reported per one-unit increase in lipophilicity and per 10-unit increase in $\beta_1$-selectivity.
+
+## Log-Transformed Outcome
+
+Consider the model
+
+$$
+\log(Y) = \beta_0 + \beta_1 X + \varepsilon.
+$$
+
+A one-unit increase in $X$ is associated with a multiplicative change in $Y$ (e.g., TMT-A completion time) by a factor of
+
+$$
+e^{\beta_1}.
+$$
+
+Equivalently, a one-unit increase in $X$ is associated with a percentage difference in $Y$ of
+
+$$
+(e^{\beta_1}-1)\times 100\%.
+$$
+
+For example, a value of 10% indicates a 10% longer completion time, whereas a value of −10% indicates a 10% shorter completion time.
+
+## Negative Binomial Regression
+
+For a negative binomial model with a log link,
+
+$$
+\log(\mu) = \beta_0 + \beta_1 X,
+$$
+
+where $\mu$ denotes the expected count.
+
+The interpretation of the regression coefficient is analogous to that of a log-transformed outcome. A one-unit increase in $X$ multiplies the expected count by
+
+$$
+e^{\beta_1}.
+$$
+
+The quantity $e^{\beta_1}$ is commonly referred to as an incidence rate ratio (IRR).
+
+In the context of verbal fluency tasks, an IRR of 1.10 indicates that a one-unit increase in $X$ is associated with a 10% increase in the expected number of words produced.
+
+## Beta-Binomial Regression
+
+For a beta-binomial model with a logit link,
+
+$$
+\operatorname{logit}(\mu) = \beta_0 + \beta_1 X,
+$$
+
+where $\mu$ denotes the expected proportion of correct responses.
+
+Exponentiating the regression coefficient yields an odds ratio:
+
+$$
+\text{OR} = e^{\beta_1}.
+$$
+
+A one-unit increase in $X$ multiplies the odds of success by $e^{\beta_1}$.
+
+In the context of cognitive test scores, an OR of 1.10 indicates that a one-unit increase in $X$ is associated with 10% higher odds of a correct response. The corresponding change in the probability of a correct response depends on the initial probability.
+# Beta-blocker users vs. non-users
+
+## Model A: Adjusted for cognitive diagnosis
+
+### Main analysis (with CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$bb_A_main <- render_spec("bb_A_main")
+```
+
+### Preregistered covariate set (number of medications instead of CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$bb_A_prereg <- render_spec("bb_A_prereg")
+```
+
+### Sensitivity analysis: + number of antihypertensive substances
+
+```{r}
+#| results: asis
+p_by_spec$bb_A_sens <- render_spec("bb_A_sens")
+```
+
+## Model B: Adjusted for MMSE
+
+### Main analysis (with CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$bb_B_main <- render_spec("bb_B_main")
+```
+
+### Preregistered covariate set (number of medications instead of CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$bb_B_prereg <- render_spec("bb_B_prereg")
+```
+
+### Sensitivity analysis: + number of antihypertensive substances
+
+```{r}
+#| results: asis
+p_by_spec$bb_B_sens <- render_spec("bb_B_sens")
+```
+
+## Model C: Without adjustment for global cognitive status
+
+### Main analysis (with CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$bb_C_main <- render_spec("bb_C_main")
+```
+
+### Preregistered covariate set (number of medications instead of CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$bb_C_prereg <- render_spec("bb_C_prereg")
+```
+
+### Sensitivity analysis: + number of antihypertensive substances
+
+```{r}
+#| results: asis
+p_by_spec$bb_C_sens <- render_spec("bb_C_sens")
+```
+
+# Beta-blocker properties among users (lipophilicity, β1-selectivity)
+
+## Model A: Adjusted for cognitive diagnosis
+
+### Main analysis (with CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$prop_A_main <- render_spec("prop_A_main")
+```
+
+### Preregistered covariate set (number of medications instead of CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$prop_A_prereg <- render_spec("prop_A_prereg")
+```
+
+## Model B: Adjusted for MMSE
+
+### Main analysis (with CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$prop_B_main <- render_spec("prop_B_main")
+```
+
+### Preregistered covariate set (number of medications instead of CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$prop_B_prereg <- render_spec("prop_B_prereg")
+```
+
+## Model C: Without adjustment for global cognitive status
+
+### Main analysis (with CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$prop_C_main <- render_spec("prop_C_main")
+```
+
+### Preregistered covariate set (number of medications instead of CCImod)
+
+```{r}
+#| results: asis
+p_by_spec$prop_C_prereg <- render_spec("prop_C_prereg")
+```
+
+{{< include chapters/5_sensitivity_tmt.qmd >}}
